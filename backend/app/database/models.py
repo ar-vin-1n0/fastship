@@ -21,7 +21,7 @@ class TagName(str, Enum):
     DOCUMENTS = "documents"
 
     async def tag(self, session: AsyncSession) -> "Tag":
-        return await session.scalar(select(Tag).where(Tag.name == self.value))
+        return await session.scalar(select(Tag).where(Tag.name == self))
 
 
 class ShipmentStatus(str, Enum):

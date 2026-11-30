@@ -10,5 +10,6 @@ export default [
     route("/seller/signup", "routes/seller/signup.tsx"),
     route("/seller/forgot-password", "routes/seller/forgot-password.tsx"),
     route("/partner/login", "routes/partner/login.tsx"),
+    route("/partner/forgot-password", "routes/partner/forgot-password.tsx"),
     route("/partner/signup", "routes/partner/signup.tsx"),
 ] satisfies RouteConfig;

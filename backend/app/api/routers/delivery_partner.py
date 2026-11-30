@@ -9,6 +9,7 @@ from ..dependencies import (
     DeliveryPartnerDep,
     DeliveryPartnerServiceDep,
     get_partner_access_token,
+    get_delivery_partner_service,
 )
 from ..schemas.delivery_partner import (
     DeliveryPartnerCreate,
@@ -16,6 +17,7 @@ from ..schemas.delivery_partner import (
     DeliveryPartnerUpdate,
 )
 from ..schemas.shipment import ShipmentRead
+from .user import add_password_routes
 
 router = APIRouter(prefix="/partner", tags=["Delivery Partner"])
 
@@ -49,6 +51,7 @@ async def login_delivery_partner(
     return {
         "access_token": token,
         "type": "jwt",
+        "token_type": "bearer",
     }
 
 
@@ -81,6 +84,9 @@ async def update_delivery_partner(
     return await service.update(
         partner.sqlmodel_update(update),
     )
+
+
+add_password_routes(router, get_delivery_partner_service)
 
 
 ### Logout a delivery partner

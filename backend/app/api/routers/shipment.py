@@ -1,5 +1,3 @@
-import asyncio
-import random
 from typing import Annotated
 from uuid import UUID
 
@@ -62,8 +60,6 @@ async def get_tracking(request: Request, id: UUID, service: ShipmentServiceDep):
 ### Read a shipment by id
 @router.get("/", response_model=ShipmentRead)
 async def get_shipment(id: UUID, service: ShipmentServiceDep):
-    # Simluate delay
-    await asyncio.sleep(random.randint(1, 3))
     # Check for shipment with given id
     return await service.get(id)
 
@@ -114,8 +110,9 @@ async def add_tag_to_shipment(
     id: UUID,
     tag_name: TagName,
     service: ShipmentServiceDep,
+    seller: SellerDep,
 ):
-    return await service.add_tag(id, tag_name)
+    return await service.set_tag(id, tag_name, seller, present=True)
 
 
 ### Remove a tag from a shipment
@@ -124,8 +121,9 @@ async def remove_tag_from_shipment(
     id: UUID,
     tag_name: TagName,
     service: ShipmentServiceDep,
+    seller: SellerDep,
 ):
-    return await service.remove_tag(id, tag_name)
+    return await service.set_tag(id, tag_name, seller, present=False)
 
 
 ### Cancel a shipment by id

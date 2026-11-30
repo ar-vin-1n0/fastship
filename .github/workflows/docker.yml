@@ -19,21 +19,15 @@ jobs:
         run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Build and start FastShip
         run: docker compose up --build --wait --wait-timeout 180
-      - name: Check the frontend, API and email worker
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up pytest and Chromium
         run: |
-          curl -fsS http://localhost:5173/ > /dev/null
-          curl -fsS http://localhost:8000/openapi.json > /dev/null
-          curl -fsS -X POST http://localhost:8000/seller/signup \
-            -H 'Content-Type: application/json' \
-            -d '{"name":"CI Seller","email":"ci@example.com","password":"ci-local-password","address":"Test Street","zip_code":10001}' \
-            | jq -e '.email == "ci@example.com"'
-          for attempt in {1..30}; do
-            if curl -fsS http://localhost:8025/api/v1/messages | jq -e '.messages[] | select(.To[].Address == "ci@example.com")'; then
-              exit 0
-            fi
-            sleep 2
-          done
-          exit 1
+          python -m pip install -r pytest/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Exercise FastShip through HTTP, the browser and Mailpit
+        run: python -m pytest -q pytest
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color

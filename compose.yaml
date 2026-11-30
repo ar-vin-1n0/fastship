@@ -11,14 +11,15 @@ x-backend: &backend
     REDIS_PORT: "6379"
     JWT_ALGORITHM: HS256
     JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env (see README.md)}
-    MAIL_SERVER: mailpit
-    MAIL_PORT: "1025"
-    MAIL_FROM: fastship@example.com
-    MAIL_FROM_NAME: FastShip
-    MAIL_USERNAME: local
-    MAIL_PASSWORD: local
-    USE_CREDENTIALS: "false"
-    MAIL_STARTTLS: "false"
+    MAIL_SERVER: "${MAIL_SERVER:-mailpit}"
+    MAIL_PORT: "${MAIL_PORT:-1025}"
+    MAIL_FROM: "${MAIL_FROM:-fastship@example.com}"
+    MAIL_FROM_NAME: "${MAIL_FROM_NAME:-FastShip}"
+    MAIL_USERNAME: "${MAIL_USERNAME:-local}"
+    MAIL_PASSWORD: "${MAIL_PASSWORD:-local}"
+    USE_CREDENTIALS: "${USE_CREDENTIALS:-false}"
+    MAIL_STARTTLS: "${MAIL_STARTTLS:-false}"
+    MAIL_SSL_TLS: "${MAIL_SSL_TLS:-false}"
     TWILIO_SID: ${TWILIO_SID:-local}
     TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-local}
     TWILIO_NUMBER: ${TWILIO_NUMBER:-local}
@@ -91,6 +92,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: http://localhost:8000
+        VITE_MAILBOX_URL: "${VITE_MAILBOX_URL-http://localhost:8025}"
     depends_on:
       api:
         condition: service_healthy

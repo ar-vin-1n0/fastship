@@ -63,4 +63,4 @@ class DeliveryPartnerService(UserService):
         return await self._update(partner)
 
     async def token(self, email, password) -> str:
-        return await self._generate_token(email, password)
+        return await self._generate_token(email, password, "partner")

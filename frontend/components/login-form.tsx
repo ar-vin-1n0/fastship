@@ -38,6 +38,14 @@ export function  LoginForm({
                   Login to your FastShip account
                 </p>
               </div>
+              {import.meta.env.VITE_MAILBOX_URL && (
+                <p className="text-center text-sm">
+                  Verify your account in the{" "}
+                  <a className="underline" href={import.meta.env.VITE_MAILBOX_URL} target="_blank" rel="noreferrer">
+                    local email inbox
+                  </a>.
+                </p>
+              )}
               <div className="grid gap-3">
                 <Label htmlFor="email">Email</Label>
                 <Input
