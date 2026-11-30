@@ -206,7 +206,7 @@ export interface Shipment {
    * Estimated Delivery
    * @format date-time
    */
-  estimated_delivery: string;
+  estimated_delivery: string | null;
   /** Tags */
   tags: TagRead[];
 }

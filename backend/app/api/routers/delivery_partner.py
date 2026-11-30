@@ -15,6 +15,7 @@ from ..schemas.delivery_partner import (
     DeliveryPartnerRead,
     DeliveryPartnerUpdate,
 )
+from ..schemas.shipment import ShipmentRead
 
 router = APIRouter(prefix="/partner", tags=["Delivery Partner"])
 
@@ -26,6 +27,16 @@ async def register_delivery_partner(
     service: DeliveryPartnerServiceDep,
 ):
     return await service.add(seller)
+
+
+@router.get("/me", response_model=DeliveryPartnerRead)
+async def get_delivery_partner_profile(partner: DeliveryPartnerDep):
+    return partner
+
+
+@router.get("/shipments", response_model=list[ShipmentRead])
+async def get_shipments(partner: DeliveryPartnerDep):
+    return partner.shipments
 
 
 ### Login a delivery partner

@@ -37,7 +37,7 @@ export default function ShipmentView({ shipment }: { shipment: Shipment }) {
         },
         {
             "title": "Estimated Delivery",
-            "description": shipment.estimated_delivery.split("T")[0],
+            "description": shipment.estimated_delivery?.split("T")[0] ?? "Pending",
         },
     ]
 

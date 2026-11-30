@@ -9,8 +9,9 @@ from app.database.redis import add_jti_to_blacklist
 from app.utils import TEMPLATE_DIR
 from app.config import app_settings
 
-from ..dependencies import SellerServiceDep, get_seller_access_token
+from ..dependencies import SellerDep, SellerServiceDep, get_seller_access_token
 from ..schemas.seller import SellerCreate, SellerRead
+from ..schemas.shipment import ShipmentRead
 
 router = APIRouter(prefix="/seller", tags=["Seller"])
 
@@ -19,6 +20,16 @@ router = APIRouter(prefix="/seller", tags=["Seller"])
 @router.post("/signup", response_model=SellerRead)
 async def register_seller(seller: SellerCreate, service: SellerServiceDep):
     return await service.add(seller)
+
+
+@router.get("/me", response_model=SellerRead)
+async def get_seller_profile(seller: SellerDep):
+    return seller
+
+
+@router.get("/shipments", response_model=list[ShipmentRead])
+async def get_shipments(seller: SellerDep):
+    return seller.shipments
 
 
 ### Login a seller
