@@ -44,9 +44,8 @@ const statusIcons = {
 }
 
 export default function ShipmentCard({ shipment }: { shipment: Shipment }) {
-    const latestEvent = shipment.timeline[shipment.timeline.length - 1];
-    const latestStatus = latestEvent.status;
-    const statusColor = statusColors[latestStatus];
+    const latestEvent = shipment.timeline.at(-1);
+    const statusColor = latestEvent && statusColors[latestEvent.status];
 
     return (
         <Card className="shadow-none" >
@@ -62,20 +61,24 @@ export default function ShipmentCard({ shipment }: { shipment: Shipment }) {
                 </div>
             </CardHeader>
             <CardContent className="grid gap-4">
-                <div className="flex items-center space-x-4 rounded-xl p-[15px] bg-gray-100 relative">
-                    <div className="absolute left-[80px] top-0 bottom-0 w-0.5 bg-gray-300" />
-                    <div data-line className={`absolute left-[80px] top-[24px] bottom-0 w-0.5 ${statusColor.bgColor}`} />
-                    <div className="flex flex-col space-y-6 relative">
-                        <TimelineEvent hasOutline={true} event={latestEvent} bgColor={statusColor.bgColor} outlineColor={statusColor.outlineColor} />
-                        {
-                            shipment.timeline.length > 1 &&
-                            <TimelineEvent
-                                event={shipment.timeline[shipment.timeline.length - 2]}
-                                bgColor={statusColor.bgColor}
-                                outlineColor={statusColor.bgColor} />
-                        }
+                {latestEvent && statusColor ? (
+                    <div className="flex items-center space-x-4 rounded-xl p-[15px] bg-gray-100 relative">
+                        <div className="absolute left-[80px] top-0 bottom-0 w-0.5 bg-gray-300" />
+                        <div data-line className={`absolute left-[80px] top-[24px] bottom-0 w-0.5 ${statusColor.bgColor}`} />
+                        <div className="flex flex-col space-y-6 relative">
+                            <TimelineEvent hasOutline={true} event={latestEvent} bgColor={statusColor.bgColor} outlineColor={statusColor.outlineColor} />
+                            {
+                                shipment.timeline.length > 1 &&
+                                <TimelineEvent
+                                    event={shipment.timeline[shipment.timeline.length - 2]}
+                                    bgColor={statusColor.bgColor}
+                                    outlineColor={statusColor.bgColor} />
+                            }
+                        </div>
                     </div>
-                </div>
+                ) : (
+                    <p className="text-sm text-gray-500">No tracking updates yet</p>
+                )}
             </CardContent>
             <CardFooter>
                 <Dialog>

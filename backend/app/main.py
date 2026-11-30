@@ -3,14 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from scalar_fastapi import get_scalar_api_reference
 
 from app.api.router import master_router
+from app.config import app_settings
 
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=app_settings.CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

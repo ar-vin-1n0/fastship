@@ -1,7 +1,7 @@
 import { Api } from "./client";
 
 const api = new Api({
-    baseURL: "http://localhost:8000",
+    baseURL: import.meta.env.VITE_API_URL?.trim() || "http://localhost:8000",
     securityWorker: (token) => {
         if (token) {
             return {

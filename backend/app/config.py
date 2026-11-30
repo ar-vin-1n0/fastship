@@ -11,6 +11,12 @@ _base_config = SettingsConfigDict(
 class AppSettings(BaseSettings):
     APP_NAME: str = "FastShip"
     APP_DOMAIN: str = "localhost:8000"
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+    model_config = _base_config
 
 
 class DatabaseSettings(BaseSettings):

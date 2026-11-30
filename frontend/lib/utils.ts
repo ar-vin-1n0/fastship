@@ -7,14 +7,13 @@ function cn(...inputs: ClassValue[]) {
 }
 
 function getLatestStatus(shipment: Shipment) {
-  return shipment.timeline[shipment.timeline.length - 1].status
+  return shipment.timeline.at(-1)?.status
 }
 
 function getShipmentsCountWithStatus(
   shipments: Shipment[],
   status: string
 ) {
-  console.log(shipments)
   return shipments.filter((shipment) => getLatestStatus(shipment) === status).length;
 }
 
