@@ -1,0 +1,107 @@
+x-backend: &backend
+  build: ./backend
+  environment:
+    APP_DOMAIN: localhost:8000
+    POSTGRES_SERVER: db
+    POSTGRES_PORT: "5432"
+    POSTGRES_USER: fastship
+    POSTGRES_DB: fastship
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fastship}
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    JWT_ALGORITHM: HS256
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env (see README.md)}
+    MAIL_SERVER: mailpit
+    MAIL_PORT: "1025"
+    MAIL_FROM: fastship@example.com
+    MAIL_FROM_NAME: FastShip
+    MAIL_USERNAME: local
+    MAIL_PASSWORD: local
+    USE_CREDENTIALS: "false"
+    MAIL_STARTTLS: "false"
+    TWILIO_SID: ${TWILIO_SID:-local}
+    TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-local}
+    TWILIO_NUMBER: ${TWILIO_NUMBER:-local}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fastship
+      POSTGRES_DB: fastship
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fastship}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fastship", "-d", "fastship"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  init-db:
+    <<: *backend
+    command: ["python", "-c", "import asyncio; from app.database.session import create_db_tables; asyncio.run(create_db_tables())"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.task:app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+  redisdata:
