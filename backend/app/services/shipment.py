@@ -1,11 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.schemas.shipment import ShipmentCreate, ShipmentUpdate
-from app.database.models import DeliveryPartner, Review, Seller, Shipment, ShipmentStatus
+from app.database.models import DeliveryPartner, Review, Seller, Shipment, ShipmentStatus, TagName
 from app.database.redis import get_shipment_verification_code
 from app.services.shipment_event import ShipmentEventService
 from app.utils import decode_url_safe_token
@@ -26,15 +26,18 @@ class ShipmentService(BaseService):
         self.event_service = event_service
 
     # Get a shipment by id
-    async def get(self, id: UUID) -> Shipment | None:
-        return await self._get(id)
+    async def get(self, id: UUID) -> Shipment:
+        shipment = await self._get(id)
+        if shipment is None:
+            raise HTTPException(status_code=404, detail="Shipment not found")
+        return shipment
 
     # Add a new shipment
     async def add(self, shipment_create: ShipmentCreate, seller: Seller) -> Shipment:
         new_shipment = Shipment(
             **shipment_create.model_dump(),
             status=ShipmentStatus.placed,
-            estimated_delivery=datetime.now() + timedelta(days=3),
+            estimated_delivery=datetime.now(timezone.utc) + timedelta(days=3),
             seller_id=seller.id,
         )
         # Assign delivery partner to the shipment
@@ -85,13 +88,14 @@ class ShipmentService(BaseService):
 
         update = shipment_update.model_dump(
             exclude_none=True,
-            exclude=["verification_code"],
+            exclude={"verification_code", "estimated_delivery"},
         )
 
         if shipment_update.estimated_delivery:
-            shipment.estimated_delivery = shipment_update.estimated_delivery
+            estimate = shipment_update.estimated_delivery
+            shipment.estimated_delivery = estimate if estimate.tzinfo else estimate.replace(tzinfo=timezone.utc)
 
-        if len(update) > 1 or not shipment_update.estimated_delivery:
+        if update:
             await self.event_service.add(
                 shipment=shipment,
                 **update,
@@ -137,6 +141,19 @@ class ShipmentService(BaseService):
 
         shipment.timeline.append(event)
         return shipment
+
+    async def set_tag(self, id: UUID, tag_name: TagName, seller: Seller, *, present: bool):
+        shipment = await self.get(id)
+        if shipment.seller_id != seller.id:
+            raise HTTPException(status_code=403, detail="Not authorized")
+        tag = await tag_name.tag(self.session)
+        if tag is None:
+            raise HTTPException(status_code=404, detail="Tag not configured")
+        if present and tag not in shipment.tags:
+            shipment.tags.append(tag)
+        elif not present and tag in shipment.tags:
+            shipment.tags.remove(tag)
+        return await self._update(shipment)
 
     # Delete a shipment
     async def delete(self, id: UUID) -> None:

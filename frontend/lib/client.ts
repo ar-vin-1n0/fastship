@@ -522,6 +522,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     ) =>
       this.request<Shipment, HTTPValidationError>({
         path: `/shipment/tag`,
+        secure: true,
         method: "GET",
         query: query,
         format: "json",
@@ -549,6 +550,7 @@ export class Api<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     ) =>
       this.request<Shipment, HTTPValidationError>({
         path: `/shipment/tag`,
+        secure: true,
         method: "DELETE",
         query: query,
         format: "json",

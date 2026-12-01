@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_API_URL=http://localhost:8000
+ARG VITE_MAILBOX_URL
 RUN npm run typecheck && npm run build && npm prune --omit=dev --ignore-scripts
 
 FROM node:24-bookworm-slim

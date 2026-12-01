@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import api from "~/lib/api";
 
@@ -51,12 +52,14 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
                 navigate("/dashboard")
             }
         } catch (error) {
-            toast.error("Login failed. Please check your credentials.")
+            const detail = isAxiosError(error) && error.response?.data?.detail
+            toast.error(typeof detail === "string" ? detail : "Could not sign in. Check that FastShip is running.")
         }
     }
 
     function logout() {
-        api.seller.logoutSeller()
+        const signOut = user === "partner" ? api.partner.logoutDeliveryPartner : api.seller.logoutSeller
+        void signOut().catch(() => toast.error("Server logout failed. You have been signed out on this device."))
 
         setToken(null)
         setUser(undefined)

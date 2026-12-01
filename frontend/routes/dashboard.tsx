@@ -18,11 +18,9 @@ import { getShipmentsCountForStatus } from "~/lib/utils"
 export default function DashboardPage() {
 
   const { token, user } = useContext(AuthContext)
-  if (!token) {
-    return <Navigate to="/" />
-  }
 
   const { isLoading, isError, data } = useQuery({
+    enabled: Boolean(token),
     queryKey: ["shipments"],
     queryFn: async () => {
       const userApi = user === "seller" ? api.seller : api.partner
@@ -30,6 +28,10 @@ export default function DashboardPage() {
       return data
     }
   })
+
+  if (!token) {
+    return <Navigate to="/" />
+  }
 
   if (isError) {
     return (

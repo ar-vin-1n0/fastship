@@ -18,11 +18,9 @@ import api from "~/lib/api"
 export default function AccountPage() {
 
   const { token, user, logout } = useContext(AuthContext)
-  if (!token) {
-    return <Navigate to="/" />
-  }
 
   const { isLoading, isError, data } = useQuery({
+    enabled: Boolean(token),
     queryKey: ["account"],
     queryFn: async () => {
       const getUserProfile = user === "seller" ? api.seller.getSellerProfile : api.partner.getDeliveryPartnerProfile
@@ -30,6 +28,10 @@ export default function AccountPage() {
       return data
     }
   })
+
+  if (!token) {
+    return <Navigate to="/" />
+  }
 
   if (isError) {
     return (
